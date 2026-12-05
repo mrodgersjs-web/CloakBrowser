@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+import hashlib
 import logging
 import os
 import platform
@@ -48,6 +49,16 @@ PROFILE_SEED_FILE = ".cloakbrowser-seed"
 
 
 def _random_seed() -> int:
+    # RIG fork (2026-12-04): CLOAKSERVE_SEED names the default profile seed rule.
+    # A numeric value pins new persistent profiles to that fingerprint on first
+    # launch; a non-numeric handle (e.g. 'rodgemd1') is hashed into SEED_MIN..SEED_MAX
+    # deterministically, so rodgemd1@gmail.com keeps one stable identity everywhere.
+    env = (os.environ.get("CLOAKSERVE_SEED") or "").strip()
+    if env:
+        if env.isdigit():
+            return max(SEED_MIN, min(SEED_MAX, int(env)))
+        digest = hashlib.sha256(env.encode()).digest()
+        return SEED_MIN + int.from_bytes(digest[:4], "big") % (SEED_MAX - SEED_MIN + 1)
     return random.randint(SEED_MIN, SEED_MAX)
 
 
