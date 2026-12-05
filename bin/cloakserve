@@ -850,7 +850,9 @@ def parse_cli_args(argv: list[str]) -> tuple[dict, list[str]]:
         "port": 9222,
         "headless": True,
         "data_dir": None,
-        "default_seed": None,
+        # RIG fork: CLOAKSERVE_SEED pins the default fingerprint seed so every
+        # connection without ?fingerprint= reuses the same kept profile (login).
+        "default_seed": os.environ.get("CLOAKSERVE_SEED") or None,
         "default_locale": None,
         "default_timezone": None,
         "idle_timeout": _default_idle_timeout(),
